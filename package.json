@@ -1,0 +1,120 @@
+{
+  "name": "tapdeck",
+  "productName": "Tapdeck",
+  "version": "1.0.0",
+  "description": "A phone on your desktop that Claude, Codex and other AI agents can use to test mobile websites.",
+  "main": "src/main/main.js",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "node scripts/build.js && electron out/app",
+    "test": "node scripts/build.js && node test/run.js",
+    "icon": "electron scripts/icon.js",
+    "dist": "node scripts/build.js && electron-builder --publish never"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "qrcode": "^1.5.4",
+    "zxing-wasm": "^3.1.9"
+  },
+  "author": "Tapdeck contributors",
+  "build": {
+    "appId": "app.tapdeck.phone",
+    "productName": "Tapdeck",
+    "electronVersion": "45.8.2",
+    "directories": {
+      "app": "out/app",
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "out/agent",
+        "to": "agent"
+      },
+      {
+        "from": "README.md",
+        "to": "README.md"
+      },
+      {
+        "from": "LICENSE",
+        "to": "LICENSE"
+      },
+      {
+        "from": "NOTICE.md",
+        "to": "NOTICE.md"
+      },
+      {
+        "from": "PRIVACY.md",
+        "to": "PRIVACY.md"
+      },
+      {
+        "from": "THIRD-PARTY-NOTICES.txt",
+        "to": "THIRD-PARTY-NOTICES.txt"
+      }
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "runAfterFinish": true,
+      "artifactName": "Tapdeck-Setup-${version}.${ext}",
+      "include": "build/installer.nsh",
+      "packElevateHelper": false
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.developer-tools",
+      "extendInfo": {
+        "NSScreenCaptureUsageDescription": "The phone's camera shows your screen."
+      }
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "tar.gz"
+      ],
+      "icon": "build/icon.png",
+      "category": "Development"
+    },
+    "artifactName": "Tapdeck-${version}-${os}-${arch}.${ext}",
+    "copyright": "Copyright (c) 2026 Tapdeck contributors. MIT licence."
+  },
+  "homepage": "https://github.com/nikhileshsrikar-prog/tapdeck",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nikhileshsrikar-prog/tapdeck.git"
+  }
+}

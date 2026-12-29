@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self'">
+<title>Tapdeck</title>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body>
+<div id="device">
+  <i class="key k1"></i><i class="key k2"></i><i class="key k3"></i><i class="key k4"></i>
+  <div id="screen">
+    <div id="ui">
+      <section id="home" class="view"></section>
+      <section id="browser" class="view" hidden>
+        <div id="topbar"></div>
+        <div id="pages"></div>
+        <div id="start" hidden></div>
+        <div id="pagefail" hidden></div>
+        <div id="bottombar"></div>
+        <div id="tablist" hidden></div>
+        <div id="progress"></div>
+      </section>
+      <section id="camera" class="view" hidden></section>
+      <section id="photos" class="view" hidden></section>
+      <section id="settings" class="view" hidden></section>
+      <section id="connect" class="view" hidden></section>
+      <div id="navbar"></div>
+      <div id="keyboard" hidden></div>
+      <div id="sheets"></div>
+    </div>
+    <div id="statusbar" aria-hidden="true"><span id="clock"></span><span id="signals"></span></div>
+    <div id="cutout" aria-hidden="true"></div>
+    <button id="homebar" aria-label="Go to Home screen"><i></i></button>
+    <div id="toast" role="status"></div>
+    <div id="ripples" aria-hidden="true"></div>
+  </div>
+</div>
+<div id="corner" title="Drag to resize" data-human><svg width="34" height="34" fill="none" stroke-linecap="round" aria-hidden="true"><path stroke="#0c0d0e" stroke-width="6"/><path stroke="#f4b13d" stroke-width="3.5"/></svg></div>
+<aside id="tools"></aside>
+<script src="shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16423c">
+<title>Tapdeck Test Lab</title>
+<style>
+:root { color-scheme: light dark; --ink: #1c2321; --soft: #56615d; --paper: #fbfaf6; --line: #d6d5cc; --green: #16423c; --on: #ffffff; }
+@media (prefers-color-scheme: dark) { :root { --ink: #eceeea; --soft: #a9b3ae; --paper: #141816; --line: #38403c; --green: #7fd1bd; --on: #0d1f1b; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.5 "Segoe UI", system-ui, sans-serif; background: var(--paper); color: var(--ink); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+header { background: #16423c; color: #fff; padding: calc(18px + env(safe-area-inset-top)) 20px 20px; }
+h1 { margin: 0; font-size: 27px; line-height: 1.2; }
+header p { margin: 6px 0 0; color: #c9ded8; }
+main { max-width: 720px; margin: 0 auto; padding: 6px 20px 40px; }
+section { padding: 22px 0; border-bottom: 1px solid var(--line); }
+h2 { margin: 0 0 12px; font-size: 20px; }
+label { display: block; margin: 12px 0 5px; font-weight: 600; font-size: 15px; }
+input, select, textarea { width: 100%; min-height: 48px; padding: 10px 12px; font: inherit; color: inherit; background: transparent; border: 1px solid var(--soft); border-radius: 8px; }
+textarea { min-height: 84px; }
+button, .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; padding: 10px 18px; margin: 5px 6px 5px 0; font: inherit; font-weight: 600; border: 0; border-radius: 8px; background: var(--green); color: var(--on); text-decoration: none; }
+button:active { opacity: 0.75; }
+output { display: block; min-height: 26px; margin-top: 8px; color: var(--soft); overflow-wrap: anywhere; }
+video { width: 100%; max-width: 340px; border-radius: 8px; background: #000; display: block; margin-top: 10px; }
+.codes { display: flex; gap: 16px; flex-wrap: wrap; }
+.codes figure { margin: 0; text-align: center; font-size: 14px; color: var(--soft); }
+.codes img { width: 150px; height: 150px; background: #fff; border-radius: 6px; display: block; }
+.strip { display: flex; gap: 10px; overflow-x: auto; }
+.strip div { flex: 0 0 180px; height: 90px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--green) 18%, transparent); }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; }
+dt { color: var(--soft); } dd { margin: 0; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header><h1>Test Lab</h1><p>Try everything a real phone does.</p></header>
+<main>
+<section>
+  <h2>Taps</h2>
+  <button id="count">Tapped 0 times</button>
+  <button id="hold">Press and hold</button>
+  <button id="twice">Double tap</button>
+  <output id="tapout"></output>
+</section>
+<section>
+  <h2>Form</h2>
+  <form id="form">
+    <label for="name">Name</label><input id="name" name="name" autocomplete="off">
+    <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="off">
+    <label for="pin">PIN</label><input id="pin" name="pin" inputmode="numeric" autocomplete="off">
+    <label for="size">Size</label><select id="size" name="size"><option>Small</option><option>Medium</option><option>Large</option></select>
+    <label for="day">Date</label><input id="day" name="day" type="date">
+    <label for="note">Note</label><textarea id="note" name="note"></textarea>
+    <button>Send form</button>
+  </form>
+  <output id="formout"></output>
+</section>
+<section>
+  <h2>Dialogs and links</h2>
+  <button id="alert">Alert</button><button id="confirm">Confirm</button><button id="prompt">Prompt</button><button id="share">Share</button>
+  <a class="button" href="?second" target="_blank">New tab</a>
+  <a class="button" href="tel:+15550100">Call</a>
+  <a class="button" href="sample.txt" download>Download</a>
+  <output id="dialogout"></output>
+</section>
+<section>
+  <h2>Camera</h2>
+  <p>The page's camera sees the laptop screen.</p>
+  <button id="cam">Start camera</button><button id="camstop">Stop camera</button>
+  <video id="video" playsinline muted></video>
+  <output id="camout"></output>
+</section>
+<section>
+  <h2>Upload and location</h2>
+  <label for="file">Picture</label><input id="file" type="file" accept="image/*">
+  <output id="fileout"></output>
+  <button id="where">Where am I?</button>
+  <output id="whereout"></output>
+</section>
+<section>
+  <h2>QR codes to scan</h2>
+  <div class="codes">
+    <figure><img src="qr-link.svg" alt="QR code with a link"><figcaption>A link</figcaption></figure>
+    <figure><img src="qr-text.svg" alt="QR code with text"><figcaption>Some text</figcaption></figure>
+  </div>
+</section>
+<section>
+  <h2>Sideways strip</h2>
+  <div class="strip" id="strip"><div>One</div><div>Two</div><div>Three</div><div>Four</div><div>Five</div></div>
+</section>
+<section>
+  <h2>This device</h2>
+  <dl id="about"></dl>
+</section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let taps = 0;
+$('count').onclick = () => { $('count').textContent = `Tapped ${++taps} time${taps === 1 ? '' : 's'}`; };
+let press = 0;
+$('hold').addEventListener('touchstart', () => { press = Date.now(); }, { passive: true });
+$('hold').addEventListener('touchend', () => { $('tapout').textContent = `Held for ${Date.now() - press} ms`; });
+$('twice').ondblclick = () => { $('tapout').textContent = 'Double tapped'; };
+$('form').onsubmit = (e) => { e.preventDefault(); $('formout').textContent = JSON.stringify(Object.fromEntries(new FormData(e.target))); };
+$('alert').onclick = () => { alert('Hello from the page'); $('dialogout').textContent = 'Alert closed'; };
+$('confirm').onclick = () => { $('dialogout').textContent = `Confirm said ${confirm('Do you agree?')}`; };
+$('prompt').onclick = () => { $('dialogout').textContent = `Prompt said ${JSON.stringify(prompt('Your city?', 'Paris'))}`; };
+$('share').onclick = async () => { try { await navigator.share({ title: 'Test Lab', url: location.href }); $('dialogout').textContent = 'Shared'; } catch (e) { $('dialogout').textContent = `Share: ${e.name}`; } };
+let stream;
+$('cam').onclick = async () => {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    $('video').srcObject = stream;
+    await $('video').play();
+    const t = stream.getVideoTracks()[0];
+    $('camout').textContent = `${t.label}, ${$('video').videoWidth}x${$('video').videoHeight}`;
+  } catch (e) { $('camout').textContent = `${e.name}: ${e.message}`; }
+};
+$('camstop').onclick = () => { if (stream) stream.getTracks().forEach((t) => t.stop()); $('camout').textContent = 'Stopped'; };
+$('file').onchange = async () => { const f = $('file').files[0]; if (f) $('fileout').textContent = `${f.name}, ${f.size} bytes`; };
+$('where').onclick = () => navigator.geolocation.getCurrentPosition((p) => { $('whereout').textContent = `${p.coords.latitude}, ${p.coords.longitude}`; }, (e) => { $('whereout').textContent = `No location: ${e.message}`; });
+const about = () => {
+  const inset = (s) => { const i = document.createElement('i'); i.style.cssText = `position:fixed;height:env(safe-area-inset-${s})`; document.body.append(i); const v = i.offsetHeight; i.remove(); return v; };
+  const rows = { Page: `${innerWidth} x ${innerHeight}`, Screen: `${screen.width} x ${screen.height}`, Pixels: `${devicePixelRatio}x`, 'Safe area': ['top', 'right', 'bottom', 'left'].map(inset).join(' '), Touch: navigator.maxTouchPoints, Browser: navigator.userAgent };
+  $('about').innerHTML = Object.entries(rows).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+};
+about();
+addEventListener('resize', about);
+</script>
+</body>
+</html>
