@@ -261,13 +261,8 @@ export function createCamera({ el, h, svg, call, toast, open, taken, picking, op
   // Drag the picture to look around the laptop screen; scroll to zoom.
   let drag = null;
   canvas.addEventListener('pointerdown', (e) => {
-    if (!view || view.kind !== 'laptop' || view.follow || !source) return;
-    if (e.isTrusted) {
-      // A person's mouse is followed by the main process, which never loses track of it.
-      const shown = canvas.getBoundingClientRect().height;
-      call('startPan', { cx: view.cx, cy: view.cy, perX: (view.h * source.h) / shown / source.w, perY: view.h / shown });
-      return;
-    }
+    // Only an agent's finger is handled here; a person's mouse goes through grab().
+    if (e.isTrusted || !view || view.kind !== 'laptop' || view.follow || !source) return;
     drag = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy };
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -349,6 +344,12 @@ export function createCamera({ el, h, svg, call, toast, open, taken, picking, op
       await load();
       redraw();
       if (!same) drawLow();
+    },
+    /** A person takes hold of the picture. The main process follows the mouse and never loses it. */
+    grab() {
+      if (!view || view.kind !== 'laptop' || view.follow || !source) return;
+      const shown = canvas.getBoundingClientRect().height;
+      call('startPan', { cx: view.cx, cy: view.cy, perX: (view.h * source.h) / shown / source.w, perY: view.h / shown });
     },
     /** Stop filming while the phone is minimized, and carry on when it is back. */
     rest(resting) {

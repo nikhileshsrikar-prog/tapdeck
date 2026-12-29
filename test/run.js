@@ -725,13 +725,23 @@ const groups = {
     const filming = () => look("(() => { const c = document.querySelector('#finder'); const g = c.getContext('2d'); g.fillStyle = '#f0f'; g.fillRect(0, 0, 9, 9); return new Promise((r) => setTimeout(() => { const d = g.getImageData(4, 4, 1, 1).data; r(!(d[0] === 255 && d[1] === 0 && d[2] === 255)); }, 1500)); })()", true);
     await wait(500);
     ok(await filming(), 'the open camera keeps its picture fresh');
-    await look("window.host.call('minimize'); 1");
-    await wait(700);
+    // Pressed with the mouse, not called directly: Windows can undo a minimize that comes mid-press
+    const minimize = async (when) => {
+      await mouse(`click ${await spot('#tools button', 'Minimize')}`, 'wait 900');
+      ok(await mouse('minimized') === 'True', `the Minimize button did not minimize ${when}`);
+    };
+    await minimize('with the camera open');
     ok(!(await filming()), 'a minimized phone must not keep filming');
     // An agent can still use it down there
     await send('open', { url: `${site}/good.html` });
     ok(await js('new Promise((r) => { const t = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => r(performance.now() - t < 1000))); })'), 'pages run while an agent uses the minimized phone');
+    await send('screenshot'); // brings it back
+    await wait(300);
+    ok(await mouse('minimized') === 'False', 'it can be brought back');
+    await mouse(`click ${await pageSpot('button')}`);
+    await minimize('with a web page in use');
     await send('screenshot');
+    await wait(300);
     await send('open', { app: 'camera' });
     await send('camera', { follow: true });
     await wait(1500);
@@ -741,7 +751,7 @@ const groups = {
     const aimed = async () => /centred at ([\d.]+)%/.exec((await send('camera', {})).text)[1];
     await mouse(`drag ${finder[0]} ${finder[1]} 60 0`);
     const moved = await aimed();
-    ok(moved !== '50', 'dragging looks around the laptop');
+    ok(moved !== '50', `dragging should look around the laptop: ${(await send('camera', {})).text.split('\n')[0]} The phone went from ${qx},${qy} to ${await at()}. The picture is ${await look("(() => { const r = document.querySelector('#finder').getBoundingClientRect(); const f = document.querySelector('#finder'); return [f.className, Math.round(r.width), Math.round(r.height), f.width, f.height, devicePixelRatio, document.hidden].join(' '); })()")}, aimed at ${finder}`);
     ok((await at()).join() === [qx, qy].join(), 'and the phone does not move');
     await mouse(`move ${finder[0] - 80} ${finder[1]}`, `move ${finder[0] + 80} ${finder[1]}`);
     ok(await aimed() === moved, 'the picture stays put once the mouse is released');

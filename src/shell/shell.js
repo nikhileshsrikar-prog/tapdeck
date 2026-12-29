@@ -95,13 +95,9 @@ function place({ scale, pad, columns }) {
 }
 
 /** Drag the bottom corner to make the phone any size. The main process follows the mouse. */
-function resizing() {
-  $('corner').addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    $('corner').classList.add('on');
-    call('startResize', { W: S.layout.W, H: S.layout.H, bezel: S.devices[S.device].bezel, scale: S.scale });
-  });
+function grabCorner() {
+  $('corner').classList.add('on');
+  call('startResize', { W: S.layout.W, H: S.layout.H, bezel: S.devices[S.device].bezel, scale: S.scale });
 }
 
 async function render() {
@@ -720,6 +716,27 @@ function ripple({ x, y, toX, toY }) {
 
 let paused = false;
 let busyTimer = 0;
+/**
+ * Minimize or close once the mouse button is up. Windows finishes a press by bringing the window
+ * forward, and giving the page its focus back does the same, so doing it any earlier is undone.
+ */
+let leaving = false;
+function leave(how) {
+  if (leaving) return;
+  leaving = true;
+  let gone = false;
+  const go = () => {
+    if (gone) return;
+    gone = true;
+    document.removeEventListener('mouseup', up, true);
+    call(how);
+    setTimeout(() => { leaving = false; }, 400);
+  };
+  const up = () => setTimeout(go, 60);
+  document.addEventListener('mouseup', up, true);
+  setTimeout(go, 450); // in case the release is one that gets lost
+}
+
 /** The strip is built once. Rebuilding it while a button is held down would lose the click. */
 const strip = {};
 function buildTools() {
@@ -742,8 +759,8 @@ function buildTools() {
     h('hr'),
     b('ai', 'pause', 'Pause AI control', () => { paused = !paused; call('pause', { on: paused }); drawTools(); }),
     h('hr'),
-    b('min', 'minus', 'Minimize', () => call('minimize')),
-    b('close', 'close', 'Close Tapdeck', () => call('close')),
+    b('min', 'minus', 'Minimize', () => leave('minimize')),
+    b('close', 'close', 'Close Tapdeck', () => leave('close')),
   );
   strip.ai.classList.add('ai');
 }
@@ -804,7 +821,7 @@ async function setDevice({ device = S.device, orientation = S.orientation, stand
  */
 function focusPage() {
   const tab = activeTab();
-  if (!tab) return;
+  if (!tab || leaving) return;
   if (document.activeElement === tab.view) tab.view.blur();
   tab.view.focus();
 }
@@ -1022,6 +1039,15 @@ function actOnPress() {
     // After a lost release the event can name the previous button, so go by position instead.
     const under = document.elementFromPoint(e.clientX, e.clientY);
     const button = under && under.closest('button');
+    if (under && under.closest('#corner')) {
+      e.preventDefault();
+      grabCorner();
+      return;
+    }
+    if (under && under.matches('#finder:not(.through)')) {
+      camera.grab();
+      return;
+    }
     if (!button) {
       // The browser may not get as far as putting the cursor in the field by itself.
       const field = under && (under.closest('input') || (under.closest('.pill') && under.closest('.pill').querySelector('input')));
@@ -1100,7 +1126,6 @@ async function start() {
   });
   await render();
   tips();
-  resizing();
   await publishNow();
   await call('ready');
   if (info.sample) camera.makeSamples();

@@ -12,7 +12,7 @@ Your AI can open your site at iOS, Android and tablet sizes, tap through it, typ
 
 ## Get started
 
-1. **[Download it](https://github.com/nikhileshsrikar-prog/tapdeck/releases/latest).** On Windows, run `Tapdeck-Setup-1.0.0.exe`, or unzip `Tapdeck-1.0.0-win-x64.zip` and open `Tapdeck.exe`.
+1. **[Download it](https://github.com/nikhileshsrikar-prog/tapdeck/releases/latest).** On Windows, run `Tapdeck-Setup-1.0.1.exe`, or unzip `Tapdeck-1.0.1-win-x64.zip` and open `Tapdeck.exe`.
    Windows may say "Windows protected your PC", because the app is not signed yet. Choose **More info**, then **Run anyway**.
 2. **Open the Connect AI app** on the phone's Home screen and press **Copy message for your AI**.
 3. **Paste it to Claude Code or Codex** on the same computer, and say what you want tested.

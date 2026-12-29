@@ -2,6 +2,7 @@
 # Reads one line of steps at a time and answers each line with END.
 # Steps are separated by ";" and use window pixels:
 #   click X Y [HOLD_MS]   drag X Y DX DY   move X Y   wait MS   place (prints where the window is)
+#   minimized (prints True or False)
 #   put X Y (moves the window there, in real screen pixels)   monitors (prints each one's edges)
 param([int]$ProcId)
 Add-Type @'
@@ -44,6 +45,7 @@ public class Mouse {
   delegate bool EachMonitor(IntPtr m, IntPtr dc, ref Box r, IntPtr d);
   [DllImport("user32.dll")] static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, EachMonitor e, IntPtr d);
   public static string Monitors() { string s = ""; EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (IntPtr m, IntPtr dc, ref Box r, IntPtr d) => { s += r.L + " " + r.T + " " + r.R + " " + r.B + "|"; return true; }, IntPtr.Zero); return s.TrimEnd('|'); }
+  [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
   public static string Place(IntPtr h) { Box r; GetWindowRect(h, out r); return r.L + " " + r.T; }
 }
 '@
@@ -59,6 +61,7 @@ foreach ($step in $line.Split(';')) {
     'move'  { [Mouse]::Move($h, [int]$a[1], [int]$a[2]) }
     'wait'  { Start-Sleep -Milliseconds ([int]$a[1]) }
     'put'   { [Mouse]::Put($h, [int]$a[1], [int]$a[2]) }
+    'minimized' { [Mouse]::IsIconic($h) }
     'monitors' { [Mouse]::Monitors() }
     'place' { [Mouse]::Place($h) }
   }

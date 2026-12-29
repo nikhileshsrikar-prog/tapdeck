@@ -1,7 +1,7 @@
 {
   "name": "tapdeck",
   "productName": "Tapdeck",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A phone on your desktop that Claude, Codex and other AI agents can use to test mobile websites.",
   "main": "src/main/main.js",
   "license": "MIT",
