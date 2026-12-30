@@ -187,9 +187,14 @@ export function createCamera({ el, h, svg, call, toast, open, taken, picking, op
         if (next !== found) {
           found = next;
           drawLow();
+          // The QR scanner goes straight to a link. The camera only offers it, as on a real phone.
+          if (found && isLink(found) && mode === 'scanner') {
+            open(found);
+            return;
+          }
         }
       }
-      await new Promise((r) => setTimeout(r, performance.now() - movedAt < 3000 ? 300 : 900));
+      await new Promise((r) => setTimeout(r, mode === 'scanner' || performance.now() - movedAt < 3000 ? 300 : 900));
     }
   }
 

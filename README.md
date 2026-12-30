@@ -12,7 +12,7 @@ Your AI can open your site at iOS, Android and tablet sizes, tap through it, typ
 
 ## Get started
 
-1. **[Download it](https://github.com/nikhileshsrikar-prog/tapdeck/releases/latest).** On Windows, run `Tapdeck-Setup-1.0.3.exe`, or unzip `Tapdeck-1.0.3-win-x64.zip` and open `Tapdeck.exe`.
+1. **[Download it](https://github.com/nikhileshsrikar-prog/tapdeck/releases/latest).** On Windows, run `Tapdeck-Setup-1.0.4.exe`, or unzip `Tapdeck-1.0.4-win-x64.zip` and open `Tapdeck.exe`.
    Windows may say "Windows protected your PC", because the app is not signed yet. Choose **More info**, then **Run anyway**.
 2. **Open the Connect AI app** on the phone's Home screen and press **Copy message for your AI**.
 3. **Paste it to Claude Code or Codex** on the same computer, and say what you want tested.
@@ -34,7 +34,7 @@ To give every new session the phone without pasting anything, copy the one-line 
 
 - **Browser** with tabs, real touch, an on-screen keyboard, dialogs, pickers, uploads and downloads.
 - **Camera that sees your laptop screen.** It works like a real one: move the phone over anything on your screen and the camera shows what is behind it. Web pages that ask for the camera get the same picture.
-- **QR scanner** for codes on your laptop screen. An agent can also hold up its own code or picture.
+- **QR scanner** for codes on your laptop screen. Hold the phone over a code and its link opens by itself. An agent can also hold up its own code or picture.
 - **Installed-app mode**, to see whether your page collides with the camera cutout.
 - **Conditions:** dark mode, slow or no network, location, language and time zone.
 - **Checks** for sideways scrolling, tiny buttons, fields that make iOS zoom, broken images, JavaScript errors and failed requests, on all four devices at once.

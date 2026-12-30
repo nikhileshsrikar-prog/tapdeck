@@ -399,13 +399,25 @@ const groups = {
 
   async 'camera and qr codes'() {
     await send('camera', { qr_text: 'https://example.com/ticket/7' });
-    let r = await send('open', { app: 'scanner', device: 'ios', orientation: 'portrait' });
-    has(r.text, 'QR scanner');
+    let r = await send('open', { app: 'camera', device: 'ios', orientation: 'portrait' });
     r = await send('scan');
     has(r.text, 'https://example.com/ticket/7');
     await wait(500);
     has((await send('read', {})).text, 'Open example.com/ticket/7');
     await shot('scanner-qr');
+    // The QR scanner opens links by itself, and only links
+    await send('press', { key: 'home' });
+    await send('camera', { qr_text: 'just some text' });
+    has((await send('open', { app: 'scanner' })).text, 'QR scanner');
+    await wait(1200);
+    has((await send('read', {})).text, 'Copy "just some text"');
+    await send('camera', { qr_text: `${site}/good.html` });
+    await send('wait', { text: 'Nothing wrong here', timeout_ms: 8000 });
+    has((await send('status')).text, 'good.html');
+    // Opening the scanner again scans the same code again
+    await send('press', { key: 'home' });
+    await send('open', { app: 'scanner' });
+    await send('wait', { text: 'Nothing wrong here', timeout_ms: 8000 });
     // A page's own scanner: permission, then the code
     await send('open', { url: `${site}/scan.html`, device: 'android' });
     r = await send('tap', { text: 'Scan now' });

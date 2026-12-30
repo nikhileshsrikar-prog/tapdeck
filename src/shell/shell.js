@@ -1172,7 +1172,11 @@ const camera = createCamera({
   svg,
   call,
   toast,
-  open: (url) => { S.view = 'browser'; go(url); },
+  open: (url) => {
+    launched = 'browser';
+    toast(`Opening ${url.replace(/^https?:\/\//, '').split('/')[0]}`);
+    go(url);
+  },
   taken: (photo) => { if (S.picking) S.picking(photo.name); },
   picking: () => !!S.picking,
   openPhotos: () => openApp('photos'),
