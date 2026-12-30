@@ -138,13 +138,85 @@ async function render() {
   const start = blank(tab) && !(tab && tab.going); // going = a real address is on its way
   $('start').hidden = !start;
   $('pagefail').hidden = !(tab && tab.error);
-  for (const v of ['home', 'browser', 'photos', 'settings', 'connect']) $(v).hidden = S.view !== v;
-  $('camera').hidden = !['camera', 'scanner'].includes(S.view);
+  switchView();
   camera.layout(L, S.view);
   keyboard.layout(L, d);
   tint();
   drawTools();
   publish();
+}
+
+// ------------------------------------------------------------ motion
+
+const viewOf = (name) => $(name === 'scanner' ? 'camera' : name);
+let shown = 'home'; // the screen that was showing before this one
+let launched = ''; // the icon the open app came from
+let motion = null; // the screens that are moving right now
+function applyViews() {
+  for (const v of ['home', 'browser', 'camera', 'photos', 'settings', 'connect']) $(v).hidden = viewOf(S.view) !== $(v) && !(motion && motion.keep === $(v));
+}
+function endMotion() {
+  if (!motion) return;
+  const { runs, keep, top } = motion;
+  motion = null;
+  runs.forEach((r) => r.cancel());
+  keep.style.pointerEvents = '';
+  top.style.zIndex = '';
+  applyViews();
+}
+/** Animations are for people. An agent gets the finished screen at once, so nothing it sees is halfway. */
+function lively(on) {
+  if (on) document.documentElement.dataset.lively = '1';
+  else {
+    delete document.documentElement.dataset.lively;
+    endMotion();
+  }
+}
+/** Show the current screen. Apps grow out of their icon and shrink back into it. */
+function switchView() {
+  const from = viewOf(shown);
+  const to = viewOf(S.view);
+  shown = S.view;
+  if (from === to) {
+    applyViews();
+    return;
+  }
+  endMotion();
+  // Whoever opened the browser, the page should be ready for the first press on it.
+  if (to === $('browser')) call('mayFocus').then((yes) => { if (yes) returnFocus(); });
+  if (!document.documentElement.dataset.lively || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    applyViews();
+    return;
+  }
+  const home = $('home');
+  const opening = from === home;
+  const closing = to === home;
+  const top = closing ? from : to;
+  const run = { runs: [], keep: from, top };
+  motion = run;
+  from.style.pointerEvents = 'none'; // presses go to the new screen straight away
+  top.style.zIndex = '2';
+  applyViews();
+  const go = (el, frames, duration) => run.runs.push(el.animate(frames, { duration, easing: 'cubic-bezier(0.22, 0.9, 0.24, 1)', fill: 'both' }));
+  const icon = document.querySelector(`.app[data-app="${launched}"] i`);
+  if ((opening || closing) && icon) {
+    const { W, H } = S.layout;
+    const ui = $('ui').getBoundingClientRect();
+    const r = icon.getBoundingClientRect();
+    const k = r.width / S.scale / W;
+    // The top left square of the screen, shrunk to the icon's size and place.
+    const small = {
+      transformOrigin: '0 0',
+      transform: `translate(${(r.x - ui.x) / S.scale}px, ${(r.y - ui.y) / S.scale}px) scale(${k})`,
+      clipPath: `inset(0 ${Math.max(0, W - H)}px ${Math.max(0, H - W)}px 0 round ${W * 0.24}px)`,
+      opacity: 0,
+    };
+    const full = { transformOrigin: '0 0', transform: 'translate(0, 0) scale(1)', clipPath: 'inset(0 0 0 0 round 0px)', opacity: 1 };
+    const solid = { opacity: 1, offset: opening ? 0.25 : 0.7 };
+    go(top, opening ? [small, solid, full] : [full, solid, small], opening ? 320 : 280);
+    if (closing) go(home, [{ transform: 'scale(1.06)' }, { transform: 'scale(1)' }], 280);
+  } else go(top, closing ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], 200);
+  Promise.all(run.runs.map((x) => x.finished)).then(() => { if (motion === run) endMotion(); }, () => {});
 }
 
 /** Colour the bars like the page asked, with text that stays readable on top. */
@@ -420,7 +492,7 @@ function goBack() {
 }
 
 function drawHome() {
-  const app = (id, name, colour) => h('button', { class: 'app', onclick: () => openApp(id) }, h('i', { style: `background:${colour}` }, svg(id, 32)), name);
+  const app = (id, name, colour) => h('button', { class: 'app', 'data-app': id, onclick: () => { launched = id; openApp(id); } }, h('i', { style: `background:${colour}` }, svg(id, 32)), name);
   $('home').replaceChildren(
     h('div', { class: 'clockface' }, h('b', { id: 'bigclock' }), h('span', { id: 'date' })),
     h('div', { class: 'apps' },
@@ -903,6 +975,7 @@ const rpc = {
   decode: ({ image }) => camera.decodeImage(image),
   scan: () => camera.scanEverything(),
   agent: ({ text }) => {
+    lively(false);
     const b = document.querySelector('#tools .ai');
     if (!b || paused) return;
     b.classList.add('busy');
@@ -999,6 +1072,10 @@ const rpc = {
     }
     return false;
   },
+  shortcut: ({ name }) => {
+    lively(true);
+    return name === 'home' ? goHome() : goBack();
+  },
   button: ({ name }) => {
     if (name === 'home') return goHome();
     if (name === 'back') return goBack();
@@ -1035,6 +1112,7 @@ function actOnPress() {
   // Every press sends exactly one pointerdown, even when the mousedown or the release goes missing.
   document.addEventListener('pointerdown', (e) => {
     if (!e.isTrusted || e.button !== 0) return; // an agent's presses are complete by themselves
+    lively(true);
     handled = false;
     // After a lost release the event can name the previous button, so go by position instead.
     const under = document.elementFromPoint(e.clientX, e.clientY);

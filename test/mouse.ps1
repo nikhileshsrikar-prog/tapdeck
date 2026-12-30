@@ -2,6 +2,7 @@
 # Reads one line of steps at a time and answers each line with END.
 # Steps are separated by ";" and use window pixels:
 #   click X Y [HOLD_MS]   drag X Y DX DY   move X Y   wait MS   place (prints where the window is)
+#   middle X Y   right X Y (click with that button)
 #   minimized (prints True or False)
 #   put X Y (moves the window there, in real screen pixels)   monitors (prints each one's edges)
 param([int]$ProcId)
@@ -33,6 +34,11 @@ public class Mouse {
     PostMessageW(h, DOWN, (IntPtr)1, At(x, y)); Thread.Sleep(hold);
     PostMessageW(h, UP, IntPtr.Zero, At(x, y)); Thread.Sleep(220);
   }
+  public static void Other(IntPtr h, int x, int y, uint down, int held) {
+    PostMessageW(h, MOVE, IntPtr.Zero, At(x, y)); Thread.Sleep(50);
+    PostMessageW(h, down, (IntPtr)held, At(x, y)); Thread.Sleep(90);
+    PostMessageW(h, down + 1, IntPtr.Zero, At(x, y)); Thread.Sleep(350);
+  }
   public static void Drag(IntPtr h, int x, int y, int dx, int dy) {
     Box a; GetWindowRect(h, out a);
     PostMessageW(h, MOVE, IntPtr.Zero, At(x, y)); Thread.Sleep(50);
@@ -61,6 +67,8 @@ foreach ($step in $line.Split(';')) {
     'move'  { [Mouse]::Move($h, [int]$a[1], [int]$a[2]) }
     'wait'  { Start-Sleep -Milliseconds ([int]$a[1]) }
     'put'   { [Mouse]::Put($h, [int]$a[1], [int]$a[2]) }
+    'middle' { [Mouse]::Other($h, [int]$a[1], [int]$a[2], 0x207, 0x10) }
+    'right'  { [Mouse]::Other($h, [int]$a[1], [int]$a[2], 0x204, 2) }
     'minimized' { [Mouse]::IsIconic($h) }
     'monitors' { [Mouse]::Monitors() }
     'place' { [Mouse]::Place($h) }

@@ -172,8 +172,21 @@ function endDrag() {
   drag = null;
   end();
 }
+/** Mouse shortcuts anywhere on the phone's screen: the middle button goes back, the right one home. */
+const SHORTCUTS = { middle: 'back', right: 'home' };
+function onPhone(wc, m) {
+  if (!win || wc !== win.webContents) return true; // a web page fills only the phone
+  const b = phoneBox;
+  return !!b && m.x >= b.x && m.x < b.x + b.w && m.y >= b.y && m.y < b.y + b.h;
+}
 function watchMouse(wc) {
-  wc.on('before-mouse-event', (_e, m) => {
+  wc.on('before-mouse-event', (e, m) => {
+    const name = SHORTCUTS[m.button];
+    if (name && /^(mouseDown|mouseUp|contextMenu)$/.test(m.type) && onPhone(wc, m)) {
+      e.preventDefault();
+      if (m.type === 'mouseDown') rpc('shortcut', { name }).catch(() => {});
+      return;
+    }
     if (m.globalX !== undefined) lastMouse = { x: m.globalX, y: m.globalY };
     if (!drag || Date.now() - drag.began < 40) return;
     if (m.type === 'mouseUp' || (m.type === 'mouseMove' && m.button !== 'left')) endDrag();

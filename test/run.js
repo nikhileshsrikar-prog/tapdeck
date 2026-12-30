@@ -642,6 +642,42 @@ const groups = {
       if (icon === 'Test Lab') await send('wait', { text: 'Try everything' });
       has(await status(), shows);
     }
+    // Apps grow out of their icon for a person and shrink back; afterwards nothing is left behind
+    const moving = () => look("['home', 'browser', 'camera', 'photos', 'settings', 'connect'].filter((v) => document.getElementById(v).getAnimations().length).join()");
+    const visible = () => look("['home', 'browser', 'camera', 'photos', 'settings', 'connect'].filter((v) => !document.getElementById(v).hidden).join()");
+    const watch = "window.moved = new Set(); (function f() { for (const v of ['browser', 'settings']) if (document.getElementById(v).getAnimations().length) moved.add(v); if (moved.size < 9) requestAnimationFrame(f); })(); 1";
+    const settled = async () => { for (let i = 0; i < 20 && await moving(); i++) await wait(100); await wait(50); };
+    await look(watch);
+    await mouse(`click ${await spot('#homebar')}`);
+    await settled();
+    ok(await visible() === 'home' && await moving() === '', `after closing: ${await visible()} showing, ${await moving()} still moving`);
+    await mouse(`click ${await spot('.app', 'Settings')}`);
+    await settled();
+    ok(await visible() === 'settings' && await moving() === '', `after opening: ${await visible()} showing, ${await moving()} still moving`);
+    ok(await look('[...moved].sort().join()') === 'browser,settings', `only ${await look('[...moved].join()')} moved`);
+    // An agent never waits for them
+    await look('moved.clear(); 1');
+    await send('press', { key: 'home' });
+    await send('open', { app: 'settings' });
+    ok(await look('moved.size') === 0, 'an agent must get the finished screen at once');
+    await send('open', { app: 'browser' });
+    // Middle click goes back and right click goes home, on a page and on the phone's own screens
+    await send('open', { url: `${site}/spa.html` });
+    await send('open', { url: `${site}/good.html` });
+    await mouse(`middle ${await pageSpot('button')}`);
+    await wait(500);
+    has(await status(), 'spa.html');
+    await mouse(`right ${await pageSpot('button')}`);
+    has(await status(), 'Home screen');
+    await mouse(`click ${await spot('.app', 'Settings')}`);
+    await mouse(`right ${await spot('#tools button', 'Rotate')}`);
+    has(await status(), 'Settings'); // not beside the phone
+    await mouse(`middle ${await spot('#settings h1')}`);
+    has(await status(), 'Home screen');
+    await send('open', { url: lab() });
+    await mouse(`click ${await pageSpot('#count')}`);
+    ok(await js('count.textContent') === 'Tapped 1 time', 'the page still takes normal clicks afterwards');
+    await send('open', { url: lab() });
     // Going back and forth between the page and the phone must not lose a single press
     const page = `click ${await pageSpot('#count')}`;
     const pin = `click ${await spot('#tools button', 'Keep on top')}`;

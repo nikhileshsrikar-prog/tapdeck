@@ -12,7 +12,7 @@ Your AI can open your site at iOS, Android and tablet sizes, tap through it, typ
 
 ## Get started
 
-1. **[Download it](https://github.com/nikhileshsrikar-prog/tapdeck/releases/latest).** On Windows, run `Tapdeck-Setup-1.0.1.exe`, or unzip `Tapdeck-1.0.1-win-x64.zip` and open `Tapdeck.exe`.
+1. **[Download it](https://github.com/nikhileshsrikar-prog/tapdeck/releases/latest).** On Windows, run `Tapdeck-Setup-1.0.3.exe`, or unzip `Tapdeck-1.0.3-win-x64.zip` and open `Tapdeck.exe`.
    Windows may say "Windows protected your PC", because the app is not signed yet. Choose **More info**, then **Run anyway**.
 2. **Open the Connect AI app** on the phone's Home screen and press **Copy message for your AI**.
 3. **Paste it to Claude Code or Codex** on the same computer, and say what you want tested.
@@ -38,6 +38,8 @@ To give every new session the phone without pasting anything, copy the one-line 
 - **Installed-app mode**, to see whether your page collides with the camera cutout.
 - **Conditions:** dark mode, slow or no network, location, language and time zone.
 - **Checks** for sideways scrolling, tiny buttons, fields that make iOS zoom, broken images, JavaScript errors and failed requests, on all four devices at once.
+
+**Mouse shortcuts:** middle click anywhere on the phone to go back, right click to go to the Home screen.
 
 Drag the phone by its edge to move it, or by the picture while the camera is open. **Drag the yellow corner at its bottom right to make it any size**; it remembers. The buttons beside it switch device, rotate, take a screenshot, change size and pause the AI.
 
